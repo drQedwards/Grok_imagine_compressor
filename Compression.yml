@@ -1,0 +1,1025 @@
+# PMLL Python Package Structure
+# Modern Python packaging with pyproject.toml and proper structure
+
+#========================================================================================
+# pyproject.toml - Modern Python packaging configuration
+#========================================================================================
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pyproject-toml
+data:
+  pyproject.toml: |
+    [build-system]
+    requires = ["setuptools>=64", "wheel", "setuptools-scm>=8"]
+    build-backend = "setuptools.build_meta"
+
+    [project]
+    name = "pmll"
+    description = "Persistent Memory Logic Loop - Memory optimization for Large Language Models"
+    readme = "README.md"
+    license = {file = "LICENSE"}
+    keywords = ["llm", "memory", "optimization", "transformer", "ai"]
+    authors = [
+        {name = "PMLL Team", email = "team@pmll.ai"}
+    ]
+    maintainers = [
+        {name = "PMLL Team", email = "team@pmll.ai"}
+    ]
+    classifiers = [
+        "Development Status :: 4 - Beta",
+        "Intended Audience :: Developers",
+        "Intended Audience :: Science/Research",
+        "License :: OSI Approved :: Apache Software License",
+        "Operating System :: OS Independent",
+        "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.9",
+        "Programming Language :: Python :: 3.10",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Topic :: Scientific/Engineering :: Artificial Intelligence",
+        "Topic :: System :: Hardware :: Universal Serial Bus (USB) :: Memories",
+        "Topic :: Software Development :: Libraries :: Python Modules",
+    ]
+    requires-python = ">=3.9"
+    dependencies = [
+        "torch>=2.0.0",
+        "numpy>=1.24.0",
+        "fastapi>=0.100.0",
+        "uvicorn[standard]>=0.23.0",
+        "pydantic>=2.0.0",
+        "redis>=4.5.0",
+        "psycopg2-binary>=2.9.0",
+        "sqlalchemy[asyncio]>=2.0.0",
+        "aioredis>=2.0.0",
+        "prometheus-client>=0.17.0",
+        "psutil>=5.9.0",
+        "asyncpg>=0.28.0",
+        "websockets>=11.0.0",
+        "plotly>=5.15.0",
+        "jinja2>=3.1.0",
+        "python-multipart>=0.0.6",
+    ]
+    dynamic = ["version"]
+
+    [project.optional-dependencies]
+    # Development dependencies
+    dev = [
+        "pytest>=7.4.0",
+        "pytest-asyncio>=0.21.0",
+        "pytest-cov>=4.1.0",
+        "pytest-benchmark>=4.0.0",
+        "pytest-mock>=3.11.0",
+        "black>=23.0.0",
+        "isort>=5.12.0",
+        "flake8>=6.0.0",
+        "mypy>=1.5.0",
+        "pre-commit>=3.3.0",
+    ]
+    
+    # Machine Learning integrations
+    ml = [
+        "transformers>=4.30.0",
+        "huggingface-hub>=0.16.0",
+        "tokenizers>=0.13.0",
+        "datasets>=2.14.0",
+        "accelerate>=0.21.0",
+    ]
+    
+    # Monitoring and observability
+    monitoring = [
+        "grafana-client>=3.5.0",
+        "prometheus-api-client>=0.5.0",
+        "jaeger-client>=4.8.0",
+        "opentelemetry-api>=1.19.0",
+        "opentelemetry-sdk>=1.19.0",
+        "opentelemetry-instrumentation-fastapi>=0.40b0",
+    ]
+    
+    # High-performance computing
+    hpc = [
+        "cupy-cuda12x>=12.0.0",
+        "numba>=0.57.0",
+        "mpi4py>=3.1.0",
+        "dask[distributed]>=2023.7.0",
+    ]
+    
+    # Full installation with all extras
+    all = [
+        "pmll[dev,ml,monitoring,hpc]"
+    ]
+
+    [project.urls]
+    Homepage = "https://github.com/pmll/pmll"
+    Documentation = "https://pmll.readthedocs.io/"
+    Repository = "https://github.com/pmll/pmll.git"
+    Issues = "https://github.com/pmll/pmll/issues"
+    Changelog = "https://github.com/pmll/pmll/blob/main/CHANGELOG.md"
+
+    [project.scripts]
+    pmll-server = "pmll.cli:start_server"
+    pmll-benchmark = "pmll.cli:run_benchmark"
+    pmll-migrate = "pmll.cli:migrate_database"
+    pmll-health = "pmll.cli:health_check"
+
+    [tool.setuptools]
+    packages = ["pmll"]
+    package-dir = {"" = "src"}
+    include-package-data = true
+
+    [tool.setuptools.package-data]
+    pmll = ["py.typed", "*.pyi", "templates/*", "static/*", "migrations/*"]
+
+    [tool.setuptools_scm]
+    write_to = "src/pmll/_version.py"
+    version_scheme = "post-release"
+    local_scheme = "dirty-tag"
+
+    # Code quality tools configuration
+    [tool.black]
+    line-length = 100
+    target-version = ['py39', 'py310', 'py311', 'py312']
+    include = '\.pyi?$'
+    extend-exclude = '''
+    /(
+      \.git
+      | \.mypy_cache
+      | \.pytest_cache
+      | \.tox
+      | venv
+      | _build
+      | build
+      | dist
+    )/
+    '''
+
+    [tool.isort]
+    profile = "black"
+    line_length = 100
+    multi_line_output = 3
+    include_trailing_comma = true
+    force_grid_wrap = 0
+    use_parentheses = true
+    ensure_newline_before_comments = true
+
+    [tool.mypy]
+    python_version = "3.9"
+    warn_return_any = true
+    warn_unused_configs = true
+    disallow_untyped_defs = true
+    disallow_incomplete_defs = true
+    check_untyped_defs = true
+    disallow_untyped_decorators = true
+    no_implicit_optional = true
+    warn_redundant_casts = true
+    warn_unused_ignores = true
+    warn_no_return = true
+    warn_unreachable = true
+    strict_equality = true
+    
+    [[tool.mypy.overrides]]
+    module = [
+        "torch.*",
+        "transformers.*",
+        "redis.*",
+        "psycopg2.*",
+        "prometheus_client.*",
+    ]
+    ignore_missing_imports = true
+
+    [tool.pytest.ini_options]
+    minversion = "7.0"
+    addopts = [
+        "-ra",
+        "--strict-markers",
+        "--strict-config",
+        "--cov=pmll",
+        "--cov-report=term-missing",
+        "--cov-report=html",
+        "--cov-report=xml",
+    ]
+    testpaths = ["tests"]
+    markers = [
+        "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+        "integration: marks tests as integration tests",
+        "performance: marks tests as performance benchmarks",
+        "stress: marks tests as stress tests",
+        "gpu: marks tests that require GPU",
+    ]
+    filterwarnings = [
+        "error",
+        "ignore::UserWarning",
+        "ignore::DeprecationWarning",
+    ]
+
+    [tool.coverage.run]
+    source = ["src"]
+    omit = [
+        "*/tests/*",
+        "*/test_*",
+        "*/__pycache__/*",
+        "*/migrations/*",
+    ]
+
+    [tool.coverage.report]
+    exclude_lines = [
+        "pragma: no cover",
+        "def __repr__",
+        "if self.debug:",
+        "if settings.DEBUG",
+        "raise AssertionError",
+        "raise NotImplementedError",
+        "if 0:",
+        "if __name__ == .__main__.:",
+        "class .*\\bProtocol\\):",
+        "@(abc\\.)?abstractmethod",
+    ]
+
+---
+# Package directory structure
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: package-structure
+data:
+  structure.md: |
+    # PMLL Package Structure
+    
+    ```
+    pmll/
+    ├── pyproject.toml                 # Modern Python packaging config
+    ├── README.md                      # Project documentation
+    ├── LICENSE                        # Apache 2.0 license
+    ├── CHANGELOG.md                   # Version history
+    ├── MANIFEST.in                    # Additional files to include
+    ├── .github/                       # GitHub workflows
+    │   └── workflows/
+    │       ├── ci.yml                 # Continuous integration
+    │       ├── cd.yml                 # Continuous deployment
+    │       └── release.yml            # Release automation
+    ├── docs/                          # Sphinx documentation
+    │   ├── conf.py
+    │   ├── index.rst
+    │   ├── installation.rst
+    │   ├── quickstart.rst
+    │   └── api/
+    ├── src/pmll/                      # Source code (src layout)
+    │   ├── __init__.py
+    │   ├── _version.py                # Auto-generated version
+    │   ├── py.typed                   # Type hints marker
+    │   ├── core/                      # Core PMLL functionality
+    │   │   ├── __init__.py
+    │   │   ├── memory_pool.py         # Main memory pool implementation
+    │   │   ├── compression.py         # Compression algorithms
+    │   │   ├── promises.py           # Promise queue system
+    │   │   ├── hash_functions.py     # Hash and slot assignment
+    │   │   └── metrics.py            # Performance metrics
+    │   ├── storage/                   # Storage backends
+    │   │   ├── __init__.py
+    │   │   ├── base.py               # Abstract storage interface
+    │   │   ├── redis_backend.py      # Redis implementation
+    │   │   ├── postgres_backend.py   # PostgreSQL implementation
+    │   │   └── memory_backend.py     # In-memory for testing
+    │   ├── integrations/              # ML framework integrations
+    │   │   ├── __init__.py
+    │   │   ├── huggingface.py        # HuggingFace transformers
+    │   │   ├── pytorch.py            # PyTorch integration
+    │   │   └── tensorflow.py         # TensorFlow integration
+    │   ├── api/                       # FastAPI web interface
+    │   │   ├── __init__.py
+    │   │   ├── app.py                # FastAPI application
+    │   │   ├── routes/               # API route handlers
+    │   │   │   ├── __init__.py
+    │   │   │   ├── pools.py
+    │   │   │   ├── memory.py
+    │   │   │   └── system.py
+    │   │   ├── models.py             # Pydantic models
+    │   │   ├── dependencies.py       # Dependency injection
+    │   │   └── middleware.py         # Custom middleware
+    │   ├── cli/                       # Command line interface
+    │   │   ├── __init__.py
+    │   │   ├── main.py               # Main CLI entry point
+    │   │   ├── server.py             # Server commands
+    │   │   ├── benchmark.py          # Benchmarking tools
+    │   │   └── migration.py          # Database migrations
+    │   ├── monitoring/                # Observability
+    │   │   ├── __init__.py
+    │   │   ├── prometheus.py         # Prometheus metrics
+    │   │   ├── grafana.py            # Grafana dashboards
+    │   │   └── tracing.py            # Distributed tracing
+    │   ├── utils/                     # Utility functions
+    │   │   ├── __init__.py
+    │   │   ├── config.py             # Configuration management
+    │   │   ├── logging.py            # Logging setup
+    │   │   ├── decorators.py         # Common decorators
+    │   │   └── validators.py         # Data validation
+    │   └── templates/                 # Jinja2 templates
+    │       ├── dashboard.html
+    │       └── monitoring.html
+    ├── tests/                         # Test suite
+    │   ├── __init__.py
+    │   ├── conftest.py               # Pytest configuration
+    │   ├── unit/                     # Unit tests
+    │   │   ├── test_memory_pool.py
+    │   │   ├── test_compression.py
+    │   │   └── test_promises.py
+    │   ├── integration/              # Integration tests
+    │   │   ├── test_api.py
+    │   │   ├── test_storage.py
+    │   │   └── test_ml_integration.py
+    │   ├── performance/              # Performance tests
+    │   │   ├── test_benchmarks.py
+    │   │   └── test_stress.py
+    │   └── fixtures/                 # Test data and fixtures
+    │       ├── sample_data.py
+    │       └── mock_models.py
+    ├── scripts/                       # Development scripts
+    │   ├── setup_dev.py              # Development setup
+    │   ├── run_tests.py              # Test runner
+    │   ├── build_docs.py             # Documentation builder
+    │   └── benchmark.py              # Performance benchmarks
+    ├── docker/                        # Docker configurations
+    │   ├── Dockerfile                # Main application image
+    │   ├── Dockerfile.dev            # Development image
+    │   └── docker-compose.yml        # Local development stack
+    └── examples/                      # Example usage
+        ├── basic_usage.py
+        ├── huggingface_integration.py
+        ├── pytorch_transformer.py
+        └── api_client.py
+    ```
+
+---
+# MANIFEST.in - Include additional files in package
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: manifest-in
+data:
+  MANIFEST.in: |
+    include README.md
+    include LICENSE
+    include CHANGELOG.md
+    include pyproject.toml
+    recursive-include src/pmll/templates *.html
+    recursive-include src/pmll/static *
+    recursive-include src/pmll/migrations *.sql
+    recursive-include docs *.rst *.md *.py
+    recursive-exclude * __pycache__
+    recursive-exclude * *.py[co]
+    recursive-exclude * .DS_Store
+
+---
+# Main package __init__.py
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: main-init
+data:
+  __init__.py: |
+    """
+    PMLL - Persistent Memory Logic Loop
+    
+    Memory optimization system for Large Language Models with hierarchical compression,
+    queue-theoretic promise semantics, and production-ready deployment capabilities.
+    """
+    
+    try:
+        from ._version import version as __version__
+    except ImportError:
+        __version__ = "unknown"
+    
+    from .core.memory_pool import PMLLMemoryPool, CompressionLevel
+    from .core.compression import MemoryCompressionEngine
+    from .core.promises import Promise, PromiseQueue
+    from .storage.base import StorageBackend
+    from .storage.redis_backend import RedisStorageBackend
+    from .storage.postgres_backend import PostgreSQLStorageBackend
+    
+    # API components
+    from .api.app import create_app
+    
+    # Integrations
+    from .integrations.pytorch import PMLLMultiheadAttention
+    from .integrations.huggingface import PMLLBertAttention
+    
+    __all__ = [
+        "__version__",
+        # Core components
+        "PMLLMemoryPool",
+        "CompressionLevel", 
+        "MemoryCompressionEngine",
+        "Promise",
+        "PromiseQueue",
+        # Storage
+        "StorageBackend",
+        "RedisStorageBackend", 
+        "PostgreSQLStorageBackend",
+        # API
+        "create_app",
+        # Integrations
+        "PMLLMultiheadAttention",
+        "PMLLBertAttention",
+    ]
+    
+    # Package metadata
+    __author__ = "PMLL Team"
+    __email__ = "team@pmll.ai"
+    __license__ = "Apache 2.0"
+    __description__ = "Persistent Memory Logic Loop for LLM memory optimization"
+
+---
+# CLI entry point
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cli-main
+data:
+  cli_main.py: |
+    #!/usr/bin/env python3
+    """
+    PMLL Command Line Interface
+    """
+    
+    import sys
+    import argparse
+    import asyncio
+    import logging
+    from typing import Optional, List
+    
+    from pmll.utils.logging import setup_logging
+    from pmll.utils.config import load_config
+    from pmll import __version__
+    
+    
+    def start_server(args) -> None:
+        """Start the PMLL API server"""
+        import uvicorn
+        from pmll.api.app import create_app
+        
+        app = create_app()
+        
+        uvicorn_config = {
+            "app": app,
+            "host": args.host,
+            "port": args.port,
+            "log_level": args.log_level,
+            "reload": args.reload,
+            "workers": args.workers if not args.reload else 1,
+        }
+        
+        logging.info(f"Starting PMLL server on {args.host}:{args.port}")
+        uvicorn.run(**uvicorn_config)
+    
+    
+    def run_benchmark(args) -> None:
+        """Run PMLL benchmarks"""
+        from pmll.cli.benchmark import PMLLBenchmarkSuite
+        
+        suite = PMLLBenchmarkSuite(
+            output_dir=args.output_dir,
+            iterations=args.iterations,
+            pool_sizes=args.pool_sizes
+        )
+        
+        results = suite.run_all_benchmarks()
+        
+        if args.report:
+            suite.generate_report(results)
+        
+        print(f"Benchmark completed. Results saved to {args.output_dir}")
+    
+    
+    def migrate_database(args) -> None:
+        """Run database migrations"""
+        from pmll.cli.migration import run_migrations
+        
+        asyncio.run(run_migrations(
+            database_url=args.database_url,
+            direction=args.direction
+        ))
+    
+    
+    def health_check(args) -> None:
+        """Perform health check"""
+        import requests
+        import json
+        
+        try:
+            response = requests.get(
+                f"http://{args.host}:{args.port}/health/detailed",
+                timeout=args.timeout
+            )
+            
+            if response.status_code == 200:
+                health_data = response.json()
+                print(json.dumps(health_data, indent=2))
+                
+                if health_data.get("status") == "healthy":
+                    sys.exit(0)
+                else:
+                    print("Service is not healthy", file=sys.stderr)
+                    sys.exit(1)
+            else:
+                print(f"Health check failed: {response.status_code}", file=sys.stderr)
+                sys.exit(1)
+                
+        except Exception as e:
+            print(f"Health check error: {e}", file=sys.stderr)
+            sys.exit(1)
+    
+    
+    def create_parser() -> argparse.ArgumentParser:
+        """Create command line argument parser"""
+        parser = argparse.ArgumentParser(
+            prog="pmll",
+            description="PMLL - Persistent Memory Logic Loop for LLM optimization",
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+        )
+        
+        parser.add_argument(
+            "--version", 
+            action="version", 
+            version=f"pmll {__version__}"
+        )
+        
+        parser.add_argument(
+            "--log-level",
+            default="info",
+            choices=["debug", "info", "warning", "error"],
+            help="Set logging level"
+        )
+        
+        subparsers = parser.add_subparsers(dest="command", help="Available commands")
+        
+        # Server command
+        server_parser = subparsers.add_parser("server", help="Start API server")
+        server_parser.add_argument("--host", default="0.0.0.0", help="Host to bind to")
+        server_parser.add_argument("--port", type=int, default=8000, help="Port to bind to")
+        server_parser.add_argument("--workers", type=int, default=1, help="Number of workers")
+        server_parser.add_argument("--reload", action="store_true", help="Enable auto-reload")
+        server_parser.set_defaults(func=start_server)
+        
+        # Benchmark command
+        benchmark_parser = subparsers.add_parser("benchmark", help="Run benchmarks")
+        benchmark_parser.add_argument("--output-dir", default="./benchmark_results", 
+                                    help="Output directory for results")
+        benchmark_parser.add_argument("--iterations", type=int, default=3,
+                                    help="Number of benchmark iterations")
+        benchmark_parser.add_argument("--pool-sizes", type=int, nargs="+", 
+                                    default=[512, 1024, 2048],
+                                    help="Pool sizes to benchmark")
+        benchmark_parser.add_argument("--report", action="store_true",
+                                    help="Generate HTML report")
+        benchmark_parser.set_defaults(func=run_benchmark)
+        
+        # Migration command
+        migrate_parser = subparsers.add_parser("migrate", help="Database migrations")
+        migrate_parser.add_argument("--database-url", required=True,
+                                  help="Database connection URL")
+        migrate_parser.add_argument("--direction", choices=["up", "down"], default="up",
+                                  help="Migration direction")
+        migrate_parser.set_defaults(func=migrate_database)
+        
+        # Health check command
+        health_parser = subparsers.add_parser("health", help="Health check")
+        health_parser.add_argument("--host", default="localhost", help="Server host")
+        health_parser.add_argument("--port", type=int, default=8000, help="Server port")
+        health_parser.add_argument("--timeout", type=float, default=30.0, help="Request timeout")
+        health_parser.set_defaults(func=health_check)
+        
+        return parser
+    
+    
+    def main() -> None:
+        """Main CLI entry point"""
+        parser = create_parser()
+        args = parser.parse_args()
+        
+        # Setup logging
+        setup_logging(level=args.log_level.upper())
+        
+        if not hasattr(args, 'func'):
+            parser.print_help()
+            sys.exit(1)
+        
+        try:
+            args.func(args)
+        except KeyboardInterrupt:
+            print("\nOperation cancelled by user", file=sys.stderr)
+            sys.exit(1)
+        except Exception as e:
+            logging.error(f"Command failed: {e}")
+            sys.exit(1)
+    
+    
+    if __name__ == "__main__":
+        main()
+
+---
+# Configuration management
+apiVersion: v1
+kind: ConfigMap  
+metadata:
+  name: config-utils
+data:
+  config.py: |
+    """
+    Configuration management for PMLL
+    """
+    
+    import os
+    from pathlib import Path
+    from typing import Dict, Any, Optional, Union
+    import toml
+    import json
+    from dataclasses import dataclass, field
+    from enum import Enum
+    
+    
+    class Environment(str, Enum):
+        """Deployment environments"""
+        DEVELOPMENT = "development"
+        TESTING = "testing"
+        STAGING = "staging"
+        PRODUCTION = "production"
+    
+    
+    @dataclass
+    class StorageConfig:
+        """Storage backend configuration"""
+        backend_type: str = "redis"
+        redis_url: str = "redis://localhost:6379"
+        postgres_url: str = "postgresql://user:pass@localhost/pmll"
+        connection_pool_size: int = 10
+        connection_timeout: float = 30.0
+    
+    
+    @dataclass
+    class MemoryConfig:
+        """Memory pool configuration"""
+        default_dim: int = 768
+        default_slots: int = 8192
+        compression_threshold: float = 0.75
+        default_ttl: int = 1000
+        enable_metrics: bool = True
+        device: str = "cpu"
+    
+    
+    @dataclass
+    class APIConfig:
+        """API server configuration"""
+        host: str = "0.0.0.0"
+        port: int = 8000
+        workers: int = 1
+        reload: bool = False
+        cors_origins: list = field(default_factory=lambda: ["*"])
+        rate_limit_requests: int = 100
+        rate_limit_window: int = 60
+    
+    
+    @dataclass
+    class MonitoringConfig:
+        """Monitoring and observability configuration"""
+        enable_prometheus: bool = True
+        enable_grafana: bool = False
+        prometheus_port: int = 9090
+        grafana_port: int = 3000
+        log_level: str = "INFO"
+        enable_tracing: bool = False
+        jaeger_endpoint: Optional[str] = None
+    
+    
+    @dataclass
+    class PMLLConfig:
+        """Main PMLL configuration"""
+        environment: Environment = Environment.DEVELOPMENT
+        storage: StorageConfig = field(default_factory=StorageConfig)
+        memory: MemoryConfig = field(default_factory=MemoryConfig)
+        api: APIConfig = field(default_factory=APIConfig)
+        monitoring: MonitoringConfig = field(default_factory=MonitoringConfig)
+        
+        @classmethod
+        def from_file(cls, config_path: Union[str, Path]) -> 'PMLLConfig':
+            """Load configuration from file"""
+            config_path = Path(config_path)
+            
+            if not config_path.exists():
+                raise FileNotFoundError(f"Configuration file not found: {config_path}")
+            
+            if config_path.suffix == '.toml':
+                with open(config_path, 'r') as f:
+                    data = toml.load(f)
+            elif config_path.suffix == '.json':
+                with open(config_path, 'r') as f:
+                    data = json.load(f)
+            else:
+                raise ValueError(f"Unsupported config format: {config_path.suffix}")
+            
+            return cls.from_dict(data)
+        
+        @classmethod
+        def from_dict(cls, data: Dict[str, Any]) -> 'PMLLConfig':
+            """Create configuration from dictionary"""
+            config = cls()
+            
+            if 'environment' in data:
+                config.environment = Environment(data['environment'])
+            
+            if 'storage' in data:
+                config.storage = StorageConfig(**data['storage'])
+            
+            if 'memory' in data:
+                config.memory = MemoryConfig(**data['memory'])
+            
+            if 'api' in data:
+                config.api = APIConfig(**data['api'])
+            
+            if 'monitoring' in data:
+                config.monitoring = MonitoringConfig(**data['monitoring'])
+            
+            return config
+        
+        @classmethod
+        def from_env(cls) -> 'PMLLConfig':
+            """Load configuration from environment variables"""
+            config = cls()
+            
+            # Environment
+            config.environment = Environment(
+                os.getenv('PMLL_ENVIRONMENT', Environment.DEVELOPMENT)
+            )
+            
+            # Storage
+            config.storage.backend_type = os.getenv('PMLL_STORAGE_BACKEND', 'redis')
+            config.storage.redis_url = os.getenv('REDIS_URL', config.storage.redis_url)
+            config.storage.postgres_url = os.getenv('DATABASE_URL', config.storage.postgres_url)
+            
+            # Memory
+            config.memory.default_dim = int(os.getenv('PMLL_DEFAULT_DIM', config.memory.default_dim))
+            config.memory.default_slots = int(os.getenv('PMLL_DEFAULT_SLOTS', config.memory.default_slots))
+            config.memory.device = os.getenv('PMLL_DEVICE', config.memory.device)
+            
+            # API
+            config.api.host = os.getenv('PMLL_HOST', config.api.host)
+            config.api.port = int(os.getenv('PMLL_PORT', config.api.port))
+            config.api.workers = int(os.getenv('PMLL_WORKERS', config.api.workers))
+            
+            # Monitoring  
+            config.monitoring.log_level = os.getenv('LOG_LEVEL', config.monitoring.log_level)
+            config.monitoring.enable_prometheus = os.getenv('ENABLE_PROMETHEUS', 'true').lower() == 'true'
+            
+            return config
+        
+        def to_dict(self) -> Dict[str, Any]:
+            """Convert configuration to dictionary"""
+            return {
+                'environment': self.environment.value,
+                'storage': self.storage.__dict__,
+                'memory': self.memory.__dict__,
+                'api': self.api.__dict__,
+                'monitoring': self.monitoring.__dict__,
+            }
+        
+        def save_to_file(self, config_path: Union[str, Path]) -> None:
+            """Save configuration to file"""
+            config_path = Path(config_path)
+            data = self.to_dict()
+            
+            if config_path.suffix == '.toml':
+                with open(config_path, 'w') as f:
+                    toml.dump(data, f)
+            elif config_path.suffix == '.json':
+                with open(config_path, 'w') as f:
+                    json.dump(data, f, indent=2)
+            else:
+                raise ValueError(f"Unsupported config format: {config_path.suffix}")
+    
+    
+    def load_config() -> PMLLConfig:
+        """Load configuration from various sources"""
+        # Try config file first
+        config_paths = [
+            Path("pmll.toml"),
+            Path("config/pmll.toml"),
+            Path("/etc/pmll/config.toml"),
+            Path.home() / ".pmll" / "config.toml"
+        ]
+        
+        for config_path in config_paths:
+            if config_path.exists():
+                return PMLLConfig.from_file(config_path)
+        
+        # Fall back to environment variables
+        return PMLLConfig.from_env()
+
+---
+# Development setup script
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dev-setup
+data:
+  setup_dev.py: |
+    #!/usr/bin/env python3
+    """
+    Development environment setup script
+    """
+    
+    import subprocess
+    import sys
+    import os
+    from pathlib import Path
+    import venv
+    
+    
+    def run_command(cmd, check=True, cwd=None):
+        """Run shell command"""
+        print(f"Running: {' '.join(cmd)}")
+        result = subprocess.run(cmd, check=check, cwd=cwd)
+        return result.returncode == 0
+    
+    
+    def setup_virtual_env():
+        """Create and activate virtual environment"""
+        venv_path = Path("venv")
+        
+        if not venv_path.exists():
+            print("Creating virtual environment...")
+            venv.create(venv_path, with_pip=True)
+        
+        # Determine activation script
+        if os.name == 'nt':  # Windows
+            activate_script = venv_path / "Scripts" / "activate.bat"
+            python_exe = venv_path / "Scripts" / "python.exe"
+        else:  # Unix/Linux/macOS
+            activate_script = venv_path / "bin" / "activate"
+            python_exe = venv_path / "bin" / "python"
+        
+        print(f"Virtual environment created at: {venv_path.absolute()}")
+        print(f"Activate with: source {activate_script}")
+        
+        return python_exe
+    
+    
+    def install_package(python_exe, editable=True):
+        """Install package in development mode"""
+        print("Installing PMLL package...")
+        
+        cmd = [str(python_exe), "-m", "pip", "install"]
+        
+        if editable:
+            cmd.extend(["-e", "."])
+        else:
+            cmd.append(".")
+        
+        # Install with all extras
+        cmd.append(".[dev,ml,monitoring,all]")
+        
+        return run_command(cmd)
+    
+    
+    def setup_pre_commit(python_exe):
+        """Setup pre-commit hooks"""
+        print("Setting up pre-commit hooks...")
+        
+        # Install pre-commit
+        if not run_command([str(python_exe), "-m", "pip", "install", "pre-commit"]):
+            return False
+        
+        # Install hooks
+        return run_command([str(python_exe), "-m", "pre_commit", "install"])
+    
+    
+    def run_tests(python_exe):
+        """Run test suite"""
+        print("Running tests...")
+        return run_command([str(python_exe), "-m", "pytest", "tests/", "-v"])
+    
+    
+    def create_config_files():
+        """Create default configuration files"""
+        print("Creating configuration files...")
+        
+        # Create .pre-commit-config.yaml
+        pre_commit_config = """
+    repos:
+      - repo: https://github.com/pre-commit/pre-commit-hooks
+        rev: v4.4.0
+        hooks:
+          - id: trailing-whitespace
+          - id: end-of-file-fixer
+          - id: check-yaml
+          - id: check-added-large-files
+          - id: check-merge-conflict
+      
+      - repo: https://github.com/psf/black
+        rev: 23.7.0
+        hooks:
+          - id: black
+            language_version: python3.9
+      
+      - repo: https://github.com/pycqa/isort
+        rev: 5.12.0
+        hooks:
+          - id: isort
+            args: ["--profile", "black"]
+      
+      - repo: https://github.com/pycqa/flake8
+        rev: 6.0.0
+        hooks:
+          - id: flake8
+            additional_dependencies: [flake8-docstrings]
+      
+      - repo: https://github.com/pre-commit/mirrors-mypy
+        rev: v1.5.1
+        hooks:
+          - id: mypy
+            additional_dependencies: [types-all]
+    """
+        
+        with open(".pre-commit-config.yaml", "w") as f:
+            f.write(pre_commit_config.strip())
+        
+        # Create default PMLL config
+        pmll_config = """
+    [environment]
+    type = "development"
+    
+    [storage]
+    backend_type = "redis"
+    redis_url = "redis://localhost:6379"
+    postgres_url = "postgresql://pmll_user:pmll_pass@localhost/pmll_db"
+    
+    [memory]
+    default_dim = 768
+    default_slots = 4096
+    device = "cpu"
+    
+    [api]
+    host = "0.0.0.0"
+    port = 8000
+    reload = true
+    
+    [monitoring]
+    log_level = "DEBUG"
+    enable_prometheus = true
+    """
+        
+        config_dir = Path("config")
+        config_dir.mkdir(exist_ok=True)
+        
+        with open(config_dir / "pmll.toml", "w") as f:
+            f.write(pmll_config.strip())
+        
+        print("Created configuration files:")
+        print("  - .pre-commit-config.yaml")
+        print("  - config/pmll.toml")
+    
+    
+    def main():
+        """Main setup function"""
+        print("Setting up PMLL development environment...")
+        
+        # Check Python version
+        if sys.version_info < (3, 9):
+            print("ERROR: Python 3.9+ is required")
+            sys.exit(1)
+        
+        try:
+            # Setup virtual environment
+            python_exe = setup_virtual_env()
+            
+            # Create configuration files
+            create_config_files()
+            
+            # Install package
+            if not install_package(python_exe):
+                print("ERROR: Failed to install package")
+                sys.exit(1)
+            
+            # Setup pre-commit
+            if not setup_pre_commit(python_exe):
+                print("WARNING: Failed to setup pre-commit hooks")
+            
+            # Run tests
+            if not run_tests(python_exe):
+                print("WARNING: Some tests failed")
+            
+            print("\n✅ Development environment setup complete!")
+            print("\nNext steps:")
+            print("1. Activate virtual environment: source venv/bin/activate")
+            print("2. Start development server: pmll server --reload")
+            print("3. Run tests: pytest")
+            print("4. View API docs: http://localhost:8000/docs")
+            
+        except Exception as e:
+            print(f"ERROR: Setup failed: {e}")
+            sys.exit(1)
+    
+    
+    if __name__ == "__main__":
+        main()
+
+---
